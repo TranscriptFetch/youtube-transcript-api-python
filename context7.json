@@ -1,5 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/transcriptfetch/transcript-api-python",
+  "public_key": "pk_z7rDEq3xyzFfyVX6zBupr",
   "projectTitle": "TranscriptFetch Python SDK: YouTube, TikTok and Instagram Transcript API",
   "description": "TranscriptFetch Python SDK is an official typed Python client for the TranscriptFetch API that fetches transcripts and channel, playlist and search listings from YouTube, TikTok and Instagram.",
   "excludeFiles": ["CHANGELOG.md"]

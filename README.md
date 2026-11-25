@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/TranscriptFetch/transcript-api-python/main/assets/logo.png" alt="TranscriptFetch" width="84" height="84" />
+  <img src="https://raw.githubusercontent.com/TranscriptFetch/youtube-transcript-api-python/main/assets/logo.png" alt="TranscriptFetch" width="84" height="84" />
 </p>
 
 # TranscriptFetch Python SDK
@@ -35,6 +35,22 @@ seconds, `language`, `thumbnail_url` and `source` (`"captions"` or `"audio"`).
 A value the API could not determine is `None`, never missing.
 
 Get an API key (50 free credits) at <https://transcriptfetch.com/app?utm_source=github&utm_medium=sdk&utm_campaign=transcript-api-python>. One credit per successful fetch; failed/blocked/no-transcript requests are free.
+
+## Coming from youtube-transcript-api?
+
+[`youtube-transcript-api`](https://github.com/jdepoix/youtube-transcript-api) is a great open-source library for local scripts, but YouTube blocks cloud and datacenter IPs, so on AWS, GCP or Vercel it starts raising `RequestBlocked` or `IpBlocked`. This SDK calls TranscriptFetch's hosted API instead, which handles the blocking and transcribes the audio when a video has no captions:
+
+```python
+# youtube-transcript-api
+from youtube_transcript_api import YouTubeTranscriptApi
+YouTubeTranscriptApi().fetch("dQw4w9WgXcQ")
+
+# TranscriptFetch
+from transcriptfetch import TranscriptFetch
+TranscriptFetch(api_key="tf_live_...").transcripts.video("dQw4w9WgXcQ")
+```
+
+This SDK is not affiliated with youtube-transcript-api. A captioned video costs 1 credit and failed fetches are free.
 
 ## Endpoints
 

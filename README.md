@@ -36,7 +36,7 @@ Every transcript carries the same metadata whichever platform served it:
 seconds, `language`, `thumbnail_url` and `source` (`"captions"` or `"audio"`).
 A value the API could not determine is `None`, never missing.
 
-Get an API key (50 free credits) at <https://transcriptfetch.com/app?utm_source=github&utm_medium=sdk&utm_campaign=transcript-api-python>. One credit per successful fetch; failed/blocked/no-transcript requests are free.
+Get an API key (50 free credits at sign-up, once) at <https://transcriptfetch.com/app?utm_source=github&utm_medium=sdk&utm_campaign=transcript-api-python>. One credit per successful fetch; failed/blocked/no-transcript requests are free.
 
 ## Coming from youtube-transcript-api?
 
@@ -60,7 +60,7 @@ Every error that library raises, and what to do about each: [youtube-transcript-
 
 ```python
 tf.transcripts.video(video)                        # single transcript (text + segments)
-tf.transcripts.batch(video_ids, mode=)             # up to 50 transcripts in one call
+tf.transcripts.batch(video_ids, mode=)             # up to 50 per call, 500 on Mega and Scale
 tf.transcripts.channel(channel, limit=, cursor=)   # a channel's or creator's videos (metadata)
 tf.transcripts.playlist(playlist, limit=, cursor=) # a playlist's videos
 tf.transcripts.search(query, platform=, limit=, cursor=)  # keyword search, YouTube by default

@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org).
 
+## [2.5.1] - 2026-12-06
+
+### Fixed
+
+- README: the 50 free credits are granted once at sign-up, and a batch takes up
+  to 50 videos, or 500 on the Mega and Scale plans. No code changes.
+
 ## [2.5.0] - 2026-10-28
 
 ### Added

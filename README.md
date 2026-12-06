@@ -8,6 +8,8 @@ Official, typed Python client for the [TranscriptFetch](https://transcriptfetch.
 
 Transcripts come from **YouTube, TikTok, Instagram, or a direct media file URL** (mp3/mp4/wav and friends). Channel and playlist take a URL from any of those platforms and detect it; search is YouTube by default, or any of them via `platform=`.
 
+What each platform returns, with examples and pricing: [YouTube transcript API](https://transcriptfetch.com/youtube-transcript-api?utm_source=github&utm_medium=sdk&utm_campaign=transcript-api-python), [TikTok transcript API](https://transcriptfetch.com/tiktok-transcript-api?utm_source=github&utm_medium=sdk&utm_campaign=transcript-api-python) and [Instagram transcript API](https://transcriptfetch.com/instagram-transcript-api?utm_source=github&utm_medium=sdk&utm_campaign=transcript-api-python).
+
 ```bash
 pip install transcriptfetch-sdk
 ```
@@ -38,7 +40,7 @@ Get an API key (50 free credits) at <https://transcriptfetch.com/app?utm_source=
 
 ## Coming from youtube-transcript-api?
 
-[`youtube-transcript-api`](https://github.com/jdepoix/youtube-transcript-api) is a great open-source library for local scripts, but YouTube blocks cloud and datacenter IPs, so on AWS, GCP or Vercel it starts raising `RequestBlocked` or `IpBlocked`. This SDK calls TranscriptFetch's hosted API instead, which handles the blocking and transcribes the audio when a video has no captions:
+[`youtube-transcript-api`](https://github.com/jdepoix/youtube-transcript-api) is a great open-source library for local scripts, but YouTube blocks cloud and datacenter IPs, so on AWS, GCP or Vercel it starts raising [`RequestBlocked`](https://transcriptfetch.com/youtube-transcript-api/errors/request-blocked?utm_source=github&utm_medium=sdk&utm_campaign=transcript-api-python) or `IpBlocked`. This SDK calls TranscriptFetch's hosted API instead, which handles the blocking and transcribes the audio when a video has no captions:
 
 ```python
 # youtube-transcript-api
@@ -51,6 +53,8 @@ TranscriptFetch(api_key="tf_live_...").transcripts.video("dQw4w9WgXcQ")
 ```
 
 This SDK is not affiliated with youtube-transcript-api. A captioned video costs 1 credit and failed fetches are free.
+
+Every error that library raises, and what to do about each: [youtube-transcript-api errors](https://transcriptfetch.com/youtube-transcript-api/errors?utm_source=github&utm_medium=sdk&utm_campaign=transcript-api-python).
 
 ## Endpoints
 

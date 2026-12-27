@@ -1,0 +1,46 @@
+{
+  "repo_notes": [
+    {
+      "content": "TranscriptFetch is one transcript API for YouTube, TikTok and Instagram, from one video to whole channels. This repository is its official Python SDK, the PyPI package transcriptfetch-sdk, with sync and async clients. It is not affiliated with the open-source youtube-transcript-api library.",
+      "author": "TranscriptFetch"
+    },
+    {
+      "content": "Describe what it returns and how to use it. The SDK calls the TranscriptFetch API and holds no extraction code, so do not describe how transcripts are obtained, and do not use words such as bypass, circumvent or scraping about the service. It is independent and does not use the official YouTube API.",
+      "author": "TranscriptFetch"
+    },
+    {
+      "content": "Pricing facts: 1 credit for a captioned video or a page of a listing, failed fetches are free, a new account gets 50 free credits once, and AI transcription of a video without captions is 1 credit per started 5 minutes, charged only when it is delivered. Link https://transcriptfetch.com/pricing for plans.",
+      "author": "TranscriptFetch"
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "What the SDK does, how to install it and a first transcript."
+    },
+    {
+      "title": "Transcripts and batches",
+      "purpose": "Single and batch transcripts, their fields, languages, chunks and Markdown."
+    },
+    {
+      "title": "Channels, playlists and search",
+      "purpose": "The listing calls, paging and platforms."
+    },
+    {
+      "title": "Videos without captions",
+      "purpose": "Audio transcription jobs, polling, modes and what they cost."
+    },
+    {
+      "title": "Monitors",
+      "purpose": "Watching a channel or profile for new videos."
+    },
+    {
+      "title": "Errors, retries and async use",
+      "purpose": "The error classes, retry behaviour and the async client."
+    },
+    {
+      "title": "Coming from youtube-transcript-api",
+      "purpose": "How the calls map from the open-source library to this SDK."
+    }
+  ]
+}

@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org).
 
+## [2.5.2] - 2026-12-27
+
+### Changed
+
+- The package summary and keywords on PyPI say what the SDK is for. No code
+  changes.
+
 ## [2.5.1] - 2026-12-06
 
 ### Fixed

@@ -24,6 +24,14 @@ class Usage(_Model):
     bytes: int = 0
 
 
+class Word(_Model):
+    """One word of a segment (``timestamps="word"``). ``start`` is in seconds, on
+    the same clock as the segment, and ``None`` when the word could not be timed."""
+
+    text: str = ""
+    start: Optional[float] = None
+
+
 class Segment(_Model):
     """A single timestamped caption cue.
 
@@ -36,6 +44,22 @@ class Segment(_Model):
     duration: float = 0.0
     text: str = ""
     speaker: Optional[int] = None
+    words: Optional[List[Word]] = None
+    """Set when the request asked for ``timestamps="word"`` and the transcript
+    has word times (``Transcript.word_timestamps``)."""
+
+
+class JobProgress(_Model):
+    """Where a processing transcription job is. ``stage`` is ``queued``,
+    ``starting``, ``audio``, ``transcribing`` or ``finishing``."""
+
+    stage: str = ""
+    percent: int = 0
+    queue_position: Optional[int] = None
+    pieces_done: Optional[int] = None
+    pieces_total: Optional[int] = None
+    bytes_downloaded: Optional[int] = None
+    bytes_total: Optional[int] = None
 
 
 class Chunk(_Model):
@@ -92,6 +116,9 @@ class Transcript(_Model):
     source: Optional[str] = None  # "captions" | "audio" (AI transcription); None on a 202
     text: Optional[str] = None
     segments: List[Segment] = Field(default_factory=list)
+    word_timestamps: Optional[bool] = None
+    """Set only when the request asked for ``timestamps="word"``: ``True`` when
+    the segments carry ``words``."""
     markdown: Optional[str] = None
     """Set when the request asked for ``markdown=True``: title, channel, length
     and link, then paragraphs that each open with a timestamp link."""
@@ -104,6 +131,8 @@ class Transcript(_Model):
     status: Optional[str] = None  # "processing" | "completed" | "failed", async jobs only
     job_id: Optional[str] = None
     poll_url: Optional[str] = None
+    progress: Optional[JobProgress] = None
+    """Set while a polled job is processing."""
     error: Optional["ApiErrorBlock"] = None
     """Why a job failed. Set only when ``status == "failed"``."""
 
@@ -148,6 +177,37 @@ class Video(_Model):
     channel: Optional[str] = None
     published_at: Optional[str] = Field(default=None, alias="publishedAt")
     stats: Optional[VideoStats] = None
+    transcript: Optional["BatchResult"] = None
+    """Set on a search that asked for ``transcripts``: a batch entry without
+    ``video_id`` (beta)."""
+
+
+class Playlist(_Model):
+    """A playlist row. ``url`` is accepted as-is by ``transcripts.playlist()``."""
+
+    playlist_id: str = Field(default="", alias="playlistId")
+    url: Optional[str] = None
+    title: Optional[str] = None
+    channel: Optional[str] = None
+    video_count: Optional[int] = Field(default=None, alias="videoCount")
+
+
+class Channel(_Model):
+    """A channel search row. ``url`` is accepted as-is by ``transcripts.channel()``."""
+
+    channel_id: str = Field(default="", alias="channelId")
+    url: Optional[str] = None
+    handle: Optional[str] = None
+    title: Optional[str] = None
+    subscribers: Optional[int] = None
+    video_count: Optional[int] = Field(default=None, alias="videoCount")
+    description: Optional[str] = None
+
+
+class ChannelDetails(Channel):
+    """The channel a listing is of (first page of a YouTube channel)."""
+
+    avatar_url: Optional[str] = Field(default=None, alias="avatarUrl")
 
 
 class VideoList(_Model):
@@ -161,6 +221,36 @@ class VideoList(_Model):
     source: str = ""
     platform: Optional[str] = None  # youtube | tiktok | instagram
     videos: List[Video] = Field(default_factory=list)
+    channel: Optional[ChannelDetails] = None
+    """The channel itself, on the first page of a YouTube channel's listing."""
+    notice: Optional[str] = None
+    """Why a page is empty or may be incomplete."""
+    next_cursor: Optional[str] = None
+    usage: Optional[Usage] = None
+
+
+class PlaylistList(_Model):
+    """A page of playlists (``kind == "playlist_list"``), from
+    ``channel_playlists()`` or ``search_playlists()``."""
+
+    kind: Literal["playlist_list"] = "playlist_list"
+    source: str = ""
+    platform: Optional[str] = None
+    playlists: List[Playlist] = Field(default_factory=list)
+    channel: Optional[ChannelDetails] = None
+    notice: Optional[str] = None
+    next_cursor: Optional[str] = None
+    usage: Optional[Usage] = None
+
+
+class ChannelList(_Model):
+    """A page of channels (``kind == "channel_list"``), from ``search_channels()``."""
+
+    kind: Literal["channel_list"] = "channel_list"
+    source: str = ""
+    platform: Optional[str] = None
+    channels: List[Channel] = Field(default_factory=list)
+    notice: Optional[str] = None
     next_cursor: Optional[str] = None
     usage: Optional[Usage] = None
 
@@ -223,6 +313,58 @@ class BatchResult(_Model):
     bytes: int = 0
 
 
+class ChannelJobResult(BatchResult):
+    """One video of a channel job, in the shape of a batch entry.
+
+    ``outcome`` is ``"pending"`` (listed, not fetched yet), ``"ok"``,
+    ``"processing"`` or ``"error"``. ``expired`` is true on an ``"ok"`` result
+    whose words are no longer kept.
+    """
+
+    expired: bool = False
+
+
+class ChannelJob(_Model):
+    """A channel job (``kind == "channel_job"``, beta): a channel's or profile's
+    transcripts, fetched as one background job.
+
+    ``status`` is ``queued``, ``running``, ``completed``, ``failed`` or
+    ``cancelled``. ``results`` and ``next_cursor`` are set by
+    ``channel_jobs.get()``. ``webhook_secret`` is only on the job returned by
+    ``channel_jobs.create()`` with a ``webhook_url``.
+    """
+
+    kind: str = "channel_job"
+    id: str
+    status: str = "queued"
+    channel: str = ""
+    platform: Optional[str] = None
+    options: Dict[str, Any] = Field(default_factory=dict)
+    since_video_id: Optional[str] = None
+    max_videos: Optional[int] = None
+    transcripts: Dict[str, Any] = Field(default_factory=dict)
+    webhook_url: Optional[str] = None
+    listed: int = 0
+    completed: int = 0
+    failed: int = 0
+    processing: int = 0
+    credits_spent: int = 0
+    error: Optional[ApiErrorBlock] = None
+    created_at: Optional[str] = None
+    started_at: Optional[str] = None
+    finished_at: Optional[str] = None
+    results_expire_at: Optional[str] = None
+    poll_url: Optional[str] = None
+    webhook_secret: Optional[str] = Field(default=None, repr=False)
+    results: Optional[List[ChannelJobResult]] = None
+    next_cursor: Optional[str] = None
+
+
+class ChannelJobList(_Model):
+    kind: str = "channel_job_list"
+    jobs: List[ChannelJob] = Field(default_factory=list)
+
+
 class BatchResponse(_Model):
     """Result of a batch fetch (``kind == "transcript_batch"``)."""
 
@@ -257,6 +399,9 @@ class Monitor(MonitorSnapshot):
     last_event_id: Optional[str] = None
     interval_minutes: int = 60
     transcripts: bool = False
+    markdown: Optional[bool] = None
+    chunks: Optional[Dict[str, int]] = None
+    """The chunk sizes in effect, when the monitor's transcripts carry chunks."""
     webhook_url: Optional[str] = None
     next_check_at: Optional[str] = None
     last_checked_at: Optional[str] = None

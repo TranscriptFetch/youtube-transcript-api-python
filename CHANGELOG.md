@@ -3,6 +3,32 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org).
 
+## [2.6.0] - 2026-12-30
+
+### Added
+
+- `channel_jobs` (beta, sync and async): `create`, `get`, `list`, `cancel`,
+  `wait` and `results`, for a whole channel's transcripts as one background job.
+- `language=` on `transcripts.video()` and `batch()`, and `timestamps="word"`
+  with `Segment.words` and `Transcript.word_timestamps`.
+- `tab`, `sort`, `query` and `since_video_id` on `transcripts.channel()`.
+- `upload_date`, `duration`, `sort`, `captions` and `transcripts` (beta) on
+  `transcripts.search()`, with `Video.transcript`. `iter_channel` and
+  `iter_search` take the same options.
+- `transcripts.channel_playlists()`, `search_channels()` and
+  `search_playlists()`, returning `PlaylistList` and `ChannelList`.
+- `markdown` and `chunks` (beta) on `monitors.create()` and `update()`.
+- `VideoList.channel` and `notice`, `Transcript.progress` on a polled job, and
+  `platform=` on the async `iter_search`.
+
+### Changed
+
+- `batch()` sends the ids as `video_ids`, the API's current name for them.
+
+### Fixed
+
+- `job_limit_reached` raises `APIError`, not `IdempotencyConflictError`.
+
 ## [2.5.2] - 2026-12-27
 
 ### Changed

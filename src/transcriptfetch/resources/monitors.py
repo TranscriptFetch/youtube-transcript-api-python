@@ -15,7 +15,7 @@ from ..models import (
     MonitorInterval,
     MonitorList,
 )
-from .transcripts import _AsyncRequester, _SyncRequester
+from .transcripts import Chunks, _AsyncRequester, _SyncRequester
 
 
 class _Unset:
@@ -66,6 +66,8 @@ class Monitors:
         webhook_url: Optional[str] = None,
         interval_minutes: Optional[MonitorInterval] = None,
         transcripts: Optional[bool] = None,
+        markdown: Optional[bool] = None,
+        chunks: Optional[Chunks] = None,
         name: Optional[str] = None,
         idempotency_key: Optional[str] = None,
     ) -> Monitor:
@@ -73,7 +75,8 @@ class Monitors:
 
         Creation reads the target once (1 credit) and skips the videos already
         there. Every later check costs 1 credit whether or not it finds new
-        videos. tab selects a YouTube uploads/Shorts/live feed only.
+        videos. tab selects a YouTube uploads/Shorts/live feed only. markdown and
+        chunks (beta, free) shape the transcripts the monitor delivers.
         """
         body = {
             key: value
@@ -85,6 +88,8 @@ class Monitors:
                 "webhook_url": webhook_url,
                 "interval_minutes": interval_minutes,
                 "transcripts": transcripts,
+                "markdown": markdown,
+                "chunks": dict(chunks) if isinstance(chunks, dict) else chunks,
                 "name": name,
             }.items()
             if value is not None
@@ -110,6 +115,8 @@ class Monitors:
         webhook_url: Union[str, None, _Unset] = _UNSET,
         interval_minutes: Union[MonitorInterval, _Unset] = _UNSET,
         transcripts: Union[bool, _Unset] = _UNSET,
+        markdown: Union[bool, _Unset] = _UNSET,
+        chunks: Union[Chunks, _Unset] = _UNSET,
         name: Union[str, None, _Unset] = _UNSET,
         status: Union[Literal["active", "paused"], _Unset] = _UNSET,
     ) -> Monitor:
@@ -121,6 +128,8 @@ class Monitors:
             webhook_url=webhook_url,
             interval_minutes=interval_minutes,
             transcripts=transcripts,
+            markdown=markdown,
+            chunks=dict(chunks) if isinstance(chunks, dict) else chunks,
             name=name,
             status=status,
         )
@@ -183,6 +192,8 @@ class AsyncMonitors:
         webhook_url: Optional[str] = None,
         interval_minutes: Optional[MonitorInterval] = None,
         transcripts: Optional[bool] = None,
+        markdown: Optional[bool] = None,
+        chunks: Optional[Chunks] = None,
         name: Optional[str] = None,
         idempotency_key: Optional[str] = None,
     ) -> Monitor:
@@ -190,7 +201,8 @@ class AsyncMonitors:
 
         Creation reads the target once (1 credit) and skips the videos already
         there. Every later check costs 1 credit whether or not it finds new
-        videos. tab selects a YouTube uploads/Shorts/live feed only.
+        videos. tab selects a YouTube uploads/Shorts/live feed only. markdown and
+        chunks (beta, free) shape the transcripts the monitor delivers.
         """
         body = {
             key: value
@@ -202,6 +214,8 @@ class AsyncMonitors:
                 "webhook_url": webhook_url,
                 "interval_minutes": interval_minutes,
                 "transcripts": transcripts,
+                "markdown": markdown,
+                "chunks": dict(chunks) if isinstance(chunks, dict) else chunks,
                 "name": name,
             }.items()
             if value is not None
@@ -227,6 +241,8 @@ class AsyncMonitors:
         webhook_url: Union[str, None, _Unset] = _UNSET,
         interval_minutes: Union[MonitorInterval, _Unset] = _UNSET,
         transcripts: Union[bool, _Unset] = _UNSET,
+        markdown: Union[bool, _Unset] = _UNSET,
+        chunks: Union[Chunks, _Unset] = _UNSET,
         name: Union[str, None, _Unset] = _UNSET,
         status: Union[Literal["active", "paused"], _Unset] = _UNSET,
     ) -> Monitor:
@@ -238,6 +254,8 @@ class AsyncMonitors:
             webhook_url=webhook_url,
             interval_minutes=interval_minutes,
             transcripts=transcripts,
+            markdown=markdown,
+            chunks=dict(chunks) if isinstance(chunks, dict) else chunks,
             name=name,
             status=status,
         )

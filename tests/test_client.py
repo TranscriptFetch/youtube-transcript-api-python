@@ -126,7 +126,7 @@ def test_batch() -> None:
     assert res.results[2].job_id == "asr_batch_1"
     assert res.results[2].poll_url == "/api/v2/transcripts/jobs/asr_batch_1"
     body = json.loads(route.calls.last.request.content)
-    assert body["videoIds"] == ["a", "b", "c"]
+    assert body["video_ids"] == ["a", "b", "c"]
     assert "mode" not in body  # server default (auto) unless asked for
 
 
@@ -251,4 +251,4 @@ def test_batch_sends_chunks_true() -> None:
     )
     with _client() as tf:
         tf.transcripts.batch(["a", "b"], chunks=True)
-    assert json.loads(route.calls.last.request.content) == {"videoIds": ["a", "b"], "chunks": True}
+    assert json.loads(route.calls.last.request.content) == {"video_ids": ["a", "b"], "chunks": True}

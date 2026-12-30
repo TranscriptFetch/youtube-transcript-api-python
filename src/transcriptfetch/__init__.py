@@ -33,7 +33,13 @@ from .models import (
     ApiErrorBlock,
     BatchResponse,
     BatchResult,
+    Channel,
+    ChannelDetails,
+    ChannelJob,
+    ChannelJobList,
+    ChannelJobResult,
     Chunk,
+    JobProgress,
     Monitor,
     MonitorCheck,
     MonitorDeleted,
@@ -50,14 +56,16 @@ from .models import (
     MonitorTranscriptResult,
     MonitorVideosData,
     MonitorVideosEvent,
+    Playlist,
     Segment,
     Transcript,
     Usage,
     Video,
     VideoList,
     VideoStats,
+    Word,
 )
-from .resources.transcripts import ChunkOptions
+from .resources.transcripts import ChunkOptions, TranscriptOptions
 
 __all__ = [
     "__version__",
@@ -92,6 +100,15 @@ __all__ = [
     "ApiErrorBlock",
     "BatchResult",
     "BatchResponse",
+    "Channel",
+    "ChannelDetails",
+    "ChannelJob",
+    "ChannelJobList",
+    "ChannelJobResult",
+    "JobProgress",
+    "Playlist",
+    "TranscriptOptions",
+    "Word",
     # errors
     "TranscriptFetchError",
     "APIError",

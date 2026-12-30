@@ -148,6 +148,8 @@ _CODE_TO_EXC: dict[str, type[APIError]] = {
     "not_found": NotFoundError,
     "insufficient_credits": InsufficientCreditsError,
     "batch_too_large": BatchTooLargeError,
+    # A 409 that is not an idempotency conflict.
+    "job_limit_reached": APIError,
     "idempotency_conflict": IdempotencyConflictError,
     "rate_limited": RateLimitError,
     "upstream_unavailable": UpstreamUnavailableError,

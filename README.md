@@ -99,7 +99,7 @@ tf.transcripts.channel("@lexfridman", tab="shorts", sort="popular")   # YouTube 
 tf.transcripts.channel("@lexfridman", query="robotics")               # search inside a channel
 tf.transcripts.channel("@lexfridman", since_video_id="VIDEO_ID")      # only newer videos
 
-page = tf.transcripts.channel("@lexfridman", tab="playlists")         # or "podcasts"
+page = tf.transcripts.channel_playlists("@lexfridman")                # or tab="podcasts"
 for p in page.playlists:
     print(p.title, p.url)
 ```
@@ -113,7 +113,8 @@ page = tf.transcripts.search(
     "how neural networks learn",
     captions=True, duration="long", upload_date="year", sort="views",   # YouTube only
 )
-tf.transcripts.search("3blue1brown", type="channel").channels          # or type="playlist"
+tf.transcripts.search_channels("3blue1brown").channels
+tf.transcripts.search_playlists("linear algebra").playlists
 ```
 
 Beta: `transcripts=` gives every video in the results its transcript, so one call goes from a query to what the videos say.

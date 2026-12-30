@@ -11,19 +11,18 @@ All notable changes to this project are documented here. This project adheres to
   `wait` and `results`, for a whole channel's transcripts as one background job.
 - `language=` on `transcripts.video()` and `batch()`, and `timestamps="word"`
   with `Segment.words` and `Transcript.word_timestamps`.
-- `tab`, `sort`, `query` and `since_video_id` on `transcripts.channel()`. The
-  playlists and podcasts tabs fill `VideoList.playlists`.
-- `type`, `upload_date`, `duration`, `sort`, `captions` and `transcripts` (beta)
-  on `transcripts.search()`, with `Video.transcript`, `VideoList.channels` and
-  `VideoList.playlists`. `iter_channel` and `iter_search` take the same options.
+- `tab`, `sort`, `query` and `since_video_id` on `transcripts.channel()`.
+- `upload_date`, `duration`, `sort`, `captions` and `transcripts` (beta) on
+  `transcripts.search()`, with `Video.transcript`. `iter_channel` and
+  `iter_search` take the same options.
+- `transcripts.channel_playlists()`, `search_channels()` and
+  `search_playlists()`, returning `PlaylistList` and `ChannelList`.
 - `markdown` and `chunks` (beta) on `monitors.create()` and `update()`.
 - `VideoList.channel` and `notice`, `Transcript.progress` on a polled job, and
   `platform=` on the async `iter_search`.
 
 ### Changed
 
-- `VideoList.kind` is typed `str`, since a listing can hold playlists or
-  channels.
 - `batch()` sends the ids as `video_ids`, the API's current name for them.
 
 ### Fixed

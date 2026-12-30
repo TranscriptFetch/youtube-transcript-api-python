@@ -24,7 +24,15 @@ from typing import (
 )
 
 from .._transport import parse_usage as _usage
-from ..models import ApiErrorBlock, BatchResponse, JobProgress, Transcript, VideoList
+from ..models import (
+    ApiErrorBlock,
+    BatchResponse,
+    ChannelList,
+    JobProgress,
+    PlaylistList,
+    Transcript,
+    VideoList,
+)
 
 # ── Paths ────────────────────────────────────────────────────────────────────
 _VIDEO = "/api/v2/transcripts/video"
@@ -138,8 +146,16 @@ def _options(value: Optional[SearchTranscripts]) -> Any:
     return dict(value) if isinstance(value, dict) else value
 
 
-def _rows(page: VideoList) -> list[Any]:
-    return [*page.videos, *page.playlists, *page.channels]
+def _parse_playlistlist(env: dict[str, Any]) -> PlaylistList:
+    model = PlaylistList.model_validate(env.get("data", {}))
+    model.usage = _usage(env)
+    return model
+
+
+def _parse_channellist(env: dict[str, Any]) -> ChannelList:
+    model = ChannelList.model_validate(env.get("data", {}))
+    model.usage = _usage(env)
+    return model
 
 
 # ── Sync ──────────────────────────────────────────────────────────────────────
@@ -201,7 +217,7 @@ class Transcripts:
         self,
         channel: str,
         *,
-        tab: Optional[Literal["videos", "shorts", "live", "playlists", "podcasts"]] = None,
+        tab: Optional[Literal["videos", "shorts", "live"]] = None,
         sort: Optional[Literal["newest", "popular", "oldest"]] = None,
         query: Optional[str] = None,
         since_video_id: Optional[str] = None,
@@ -212,8 +228,8 @@ class Transcripts:
         """List a channel's or profile's videos (metadata only), one page.
 
         ``tab``, ``sort`` and ``query`` (search inside the channel) are YouTube
-        only. The ``playlists`` and ``podcasts`` tabs fill ``page.playlists``
-        instead of ``page.videos``. ``since_video_id`` returns only videos newer
+        only; for the playlists and podcasts tabs use
+        :meth:`channel_playlists`. ``since_video_id`` returns only videos newer
         than the one given; such a check costs 1 credit, found or not.
         """
         env = self._c._request(
@@ -256,7 +272,6 @@ class Transcripts:
         query: str,
         *,
         platform: Optional[str] = None,
-        type: Optional[Literal["video", "channel", "playlist"]] = None,
         upload_date: Optional[Literal["hour", "today", "week", "month", "year"]] = None,
         duration: Optional[Literal["short", "medium", "long"]] = None,
         sort: Optional[Literal["relevance", "views"]] = None,
@@ -271,11 +286,11 @@ class Transcripts:
         YouTube by default; pass ``platform`` ("tiktok" or "instagram") to
         search elsewhere. Every result's ``url`` is accepted by ``video()`` as-is.
 
-        ``type``, ``upload_date``, ``duration``, ``sort`` and ``captions``
-        search YouTube only. ``type="channel"`` fills ``page.channels`` and
-        ``type="playlist"`` fills ``page.playlists``.
+        ``upload_date``, ``duration``, ``sort`` and ``captions`` search YouTube
+        only. To find channels or playlists use :meth:`search_channels` or
+        :meth:`search_playlists`.
 
-        ``transcripts`` (beta, video searches, ``limit`` at most 10) adds a
+        ``transcripts`` (beta, ``limit`` at most 10) adds a
         ``transcript`` to every video: ``True``, or
         :class:`~transcriptfetch.TranscriptOptions`. It costs the page's credit
         plus 1 credit per caption transcript delivered. It can take longer than
@@ -287,7 +302,6 @@ class Transcripts:
             body=_set(
                 query=query,
                 platform=platform,
-                type=type,
                 upload_date=upload_date,
                 duration=duration,
                 sort=sort,
@@ -300,6 +314,79 @@ class Transcripts:
             idempotency_key=idempotency_key,
         )
         return _parse_videolist(env)
+
+    def channel_playlists(
+        self,
+        channel: str,
+        *,
+        tab: Literal["playlists", "podcasts"] = "playlists",
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
+    ) -> PlaylistList:
+        """A YouTube channel's playlists or podcasts, one page."""
+        env = self._c._request(
+            "POST",
+            _CHANNEL,
+            body=_set(channel=channel, tab=tab, limit=limit, cursor=cursor),
+            idempotent=True,
+            idempotency_key=idempotency_key,
+        )
+        return _parse_playlistlist(env)
+
+    def search_channels(
+        self,
+        query: str,
+        *,
+        platform: Optional[Literal["youtube"]] = None,
+        sort: Optional[Literal["relevance", "views"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
+    ) -> ChannelList:
+        """Find YouTube channels by keyword, one page."""
+        env = self._c._request(
+            "POST",
+            _SEARCH,
+            body=_set(
+                query=query,
+                type="channel",
+                platform=platform,
+                sort=sort,
+                limit=limit,
+                cursor=cursor,
+            ),
+            idempotent=True,
+            idempotency_key=idempotency_key,
+        )
+        return _parse_channellist(env)
+
+    def search_playlists(
+        self,
+        query: str,
+        *,
+        platform: Optional[Literal["youtube"]] = None,
+        sort: Optional[Literal["relevance", "views"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
+    ) -> PlaylistList:
+        """Find YouTube playlists by keyword, one page."""
+        env = self._c._request(
+            "POST",
+            _SEARCH,
+            body=_set(
+                query=query,
+                type="playlist",
+                platform=platform,
+                sort=sort,
+                limit=limit,
+                cursor=cursor,
+            ),
+            idempotent=True,
+            idempotency_key=idempotency_key,
+        )
+        return _parse_playlistlist(env)
 
     def batch(
         self,
@@ -355,12 +442,12 @@ class Transcripts:
         channel: str,
         *,
         limit: Optional[int] = None,
-        tab: Optional[Literal["videos", "shorts", "live", "playlists", "podcasts"]] = None,
+        tab: Optional[Literal["videos", "shorts", "live"]] = None,
         sort: Optional[Literal["newest", "popular", "oldest"]] = None,
         query: Optional[str] = None,
         since_video_id: Optional[str] = None,
     ) -> Iterator[Any]:
-        """Every row of a channel listing, across pages. ``limit`` is the page size."""
+        """Every video of a channel listing, across pages. ``limit`` is the page size."""
         return self._iter(
             self.channel, channel, limit,
             tab=tab, sort=sort, query=query, since_video_id=since_video_id,
@@ -375,7 +462,6 @@ class Transcripts:
         *,
         platform: Optional[str] = None,
         limit: Optional[int] = None,
-        type: Optional[Literal["video", "channel", "playlist"]] = None,
         upload_date: Optional[Literal["hour", "today", "week", "month", "year"]] = None,
         duration: Optional[Literal["short", "medium", "long"]] = None,
         sort: Optional[Literal["relevance", "views"]] = None,
@@ -388,7 +474,6 @@ class Transcripts:
             query,
             limit,
             platform=platform,
-            type=type,
             upload_date=upload_date,
             duration=duration,
             sort=sort,
@@ -400,7 +485,7 @@ class Transcripts:
         cursor: Optional[str] = None
         while True:
             page: VideoList = method(value, limit=limit, cursor=cursor, **extra)
-            yield from _rows(page)
+            yield from page.videos
             if not page.next_cursor:
                 return
             cursor = page.next_cursor
@@ -444,7 +529,7 @@ class AsyncTranscripts:
         self,
         channel: str,
         *,
-        tab: Optional[Literal["videos", "shorts", "live", "playlists", "podcasts"]] = None,
+        tab: Optional[Literal["videos", "shorts", "live"]] = None,
         sort: Optional[Literal["newest", "popular", "oldest"]] = None,
         query: Optional[str] = None,
         since_video_id: Optional[str] = None,
@@ -491,7 +576,6 @@ class AsyncTranscripts:
         query: str,
         *,
         platform: Optional[str] = None,
-        type: Optional[Literal["video", "channel", "playlist"]] = None,
         upload_date: Optional[Literal["hour", "today", "week", "month", "year"]] = None,
         duration: Optional[Literal["short", "medium", "long"]] = None,
         sort: Optional[Literal["relevance", "views"]] = None,
@@ -507,7 +591,6 @@ class AsyncTranscripts:
             body=_set(
                 query=query,
                 platform=platform,
-                type=type,
                 upload_date=upload_date,
                 duration=duration,
                 sort=sort,
@@ -520,6 +603,79 @@ class AsyncTranscripts:
             idempotency_key=idempotency_key,
         )
         return _parse_videolist(env)
+
+    async def channel_playlists(
+        self,
+        channel: str,
+        *,
+        tab: Literal["playlists", "podcasts"] = "playlists",
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
+    ) -> PlaylistList:
+        """A YouTube channel's playlists or podcasts, one page."""
+        env = await self._c._request(
+            "POST",
+            _CHANNEL,
+            body=_set(channel=channel, tab=tab, limit=limit, cursor=cursor),
+            idempotent=True,
+            idempotency_key=idempotency_key,
+        )
+        return _parse_playlistlist(env)
+
+    async def search_channels(
+        self,
+        query: str,
+        *,
+        platform: Optional[Literal["youtube"]] = None,
+        sort: Optional[Literal["relevance", "views"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
+    ) -> ChannelList:
+        """Find YouTube channels by keyword, one page."""
+        env = await self._c._request(
+            "POST",
+            _SEARCH,
+            body=_set(
+                query=query,
+                type="channel",
+                platform=platform,
+                sort=sort,
+                limit=limit,
+                cursor=cursor,
+            ),
+            idempotent=True,
+            idempotency_key=idempotency_key,
+        )
+        return _parse_channellist(env)
+
+    async def search_playlists(
+        self,
+        query: str,
+        *,
+        platform: Optional[Literal["youtube"]] = None,
+        sort: Optional[Literal["relevance", "views"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
+    ) -> PlaylistList:
+        """Find YouTube playlists by keyword, one page."""
+        env = await self._c._request(
+            "POST",
+            _SEARCH,
+            body=_set(
+                query=query,
+                type="playlist",
+                platform=platform,
+                sort=sort,
+                limit=limit,
+                cursor=cursor,
+            ),
+            idempotent=True,
+            idempotency_key=idempotency_key,
+        )
+        return _parse_playlistlist(env)
 
     async def batch(
         self,
@@ -556,12 +712,12 @@ class AsyncTranscripts:
         channel: str,
         *,
         limit: Optional[int] = None,
-        tab: Optional[Literal["videos", "shorts", "live", "playlists", "podcasts"]] = None,
+        tab: Optional[Literal["videos", "shorts", "live"]] = None,
         sort: Optional[Literal["newest", "popular", "oldest"]] = None,
         query: Optional[str] = None,
         since_video_id: Optional[str] = None,
     ) -> AsyncIterator[Any]:
-        """Every row of a channel listing, across pages. ``limit`` is the page size."""
+        """Every video of a channel listing, across pages. ``limit`` is the page size."""
         async for v in self._iter(
             self.channel, channel, limit,
             tab=tab, sort=sort, query=query, since_video_id=since_video_id,
@@ -580,7 +736,6 @@ class AsyncTranscripts:
         *,
         platform: Optional[str] = None,
         limit: Optional[int] = None,
-        type: Optional[Literal["video", "channel", "playlist"]] = None,
         upload_date: Optional[Literal["hour", "today", "week", "month", "year"]] = None,
         duration: Optional[Literal["short", "medium", "long"]] = None,
         sort: Optional[Literal["relevance", "views"]] = None,
@@ -593,7 +748,6 @@ class AsyncTranscripts:
             query,
             limit,
             platform=platform,
-            type=type,
             upload_date=upload_date,
             duration=duration,
             sort=sort,
@@ -608,7 +762,7 @@ class AsyncTranscripts:
         cursor: Optional[str] = None
         while True:
             page: VideoList = await method(value, limit=limit, cursor=cursor, **extra)
-            for v in _rows(page):
+            for v in page.videos:
                 yield v
             if not page.next_cursor:
                 return

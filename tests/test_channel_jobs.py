@@ -127,21 +127,31 @@ async def test_list_and_cancel(asynchronous: bool) -> None:
     assert requests[1].method == "DELETE"
 
 
-async def test_playlist_tab_fills_playlists(asynchronous: bool) -> None:
-    page = {
-        "kind": "playlist_list",
-        "channel": {"channelId": "UC1", "url": "u", "title": "C", "videoCount": 3},
-        "playlists": [{"playlistId": "PL1", "url": "u", "videoCount": 2}],
-        "next_cursor": None,
-    }
-    client, requests = setup(asynchronous, page)
-    listing = await resolve(client.transcripts.channel("@c", tab="playlists"))
-    assert listing.kind == "playlist_list" and listing.videos == []
-    assert listing.playlists[0].playlist_id == "PL1"
-    assert listing.channel.video_count == 3
-    rows = await collect(client.transcripts.iter_channel("@c", tab="playlists"))
-    assert rows[0].playlist_id == "PL1"
-    assert json.loads(requests[-1].content) == {"channel": "@c", "tab": "playlists"}
+async def test_channel_playlists_and_typed_search(asynchronous: bool) -> None:
+    details = {"channelId": "UC1", "url": "u", "title": "C", "videoCount": 3}
+    client, requests = setup(
+        asynchronous,
+        {
+            "kind": "playlist_list",
+            "channel": details,
+            "playlists": [{"playlistId": "PL1", "url": "u", "videoCount": 2}],
+        },
+        {"kind": "channel_list", "channels": [{"channelId": "UC1", "subscribers": 5}]},
+        {"kind": "playlist_list", "playlists": [{"playlistId": "PL2"}]},
+        {"kind": "video_list", "videos": [], "channel": details, "notice": "No Live tab."},
+    )
+    tf = client.transcripts
+    playlists = await resolve(tf.channel_playlists("@c"))
+    assert playlists.playlists[0].playlist_id == "PL1" and playlists.channel.video_count == 3
+    assert (await resolve(tf.search_channels("q"))).channels[0].subscribers == 5
+    assert (await resolve(tf.search_playlists("q"))).playlists[0].playlist_id == "PL2"
+    videos = await resolve(tf.channel("@c", tab="live"))
+    assert videos.notice == "No Live tab." and videos.channel.channel_id == "UC1"
+    assert [json.loads(r.content) for r in requests[:3]] == [
+        {"channel": "@c", "tab": "playlists"},
+        {"query": "q", "type": "channel"},
+        {"query": "q", "type": "playlist"},
+    ]
 
 
 async def test_search_with_transcripts(asynchronous: bool) -> None:

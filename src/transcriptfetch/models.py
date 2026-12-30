@@ -211,26 +211,46 @@ class ChannelDetails(Channel):
 
 
 class VideoList(_Model):
-    """One page of a listing.
-
-    ``kind`` is ``"video_list"`` and the rows are in ``videos``, except for a
-    channel's ``playlists`` or ``podcasts`` tab or a playlist search
-    (``"playlist_list"``, rows in ``playlists``) and a channel search
-    (``"channel_list"``, rows in ``channels``).
+    """A paginated list of videos (``kind == "video_list"``).
 
     ``platform`` is where the rows came from: the ``platform`` argument on
     search, the platform detected from the URL on channel and playlist.
     """
 
-    kind: str = "video_list"
+    kind: Literal["video_list"] = "video_list"
     source: str = ""
     platform: Optional[str] = None  # youtube | tiktok | instagram
     videos: List[Video] = Field(default_factory=list)
-    playlists: List[Playlist] = Field(default_factory=list)
-    channels: List[Channel] = Field(default_factory=list)
     channel: Optional[ChannelDetails] = None
+    """The channel itself, on the first page of a YouTube channel's listing."""
     notice: Optional[str] = None
     """Why a page is empty or may be incomplete."""
+    next_cursor: Optional[str] = None
+    usage: Optional[Usage] = None
+
+
+class PlaylistList(_Model):
+    """A page of playlists (``kind == "playlist_list"``), from
+    ``channel_playlists()`` or ``search_playlists()``."""
+
+    kind: Literal["playlist_list"] = "playlist_list"
+    source: str = ""
+    platform: Optional[str] = None
+    playlists: List[Playlist] = Field(default_factory=list)
+    channel: Optional[ChannelDetails] = None
+    notice: Optional[str] = None
+    next_cursor: Optional[str] = None
+    usage: Optional[Usage] = None
+
+
+class ChannelList(_Model):
+    """A page of channels (``kind == "channel_list"``), from ``search_channels()``."""
+
+    kind: Literal["channel_list"] = "channel_list"
+    source: str = ""
+    platform: Optional[str] = None
+    channels: List[Channel] = Field(default_factory=list)
+    notice: Optional[str] = None
     next_cursor: Optional[str] = None
     usage: Optional[Usage] = None
 

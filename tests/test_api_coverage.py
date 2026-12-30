@@ -20,21 +20,32 @@ COVERS: dict[str, list[str]] = json.loads(
 
 OPTIONS: Any = {"mode": "auto", "language": "en"}
 
-CALLS: dict[str, Callable[[Any], Any]] = {
+CALLS: dict[str, Any] = {
     "POST /api/v2/transcripts/video": lambda tf: tf.transcripts.video(
         "v", mode="auto", language="en", timestamps="word", markdown=True, chunks=True,
         callback_url="https://example.test/hook",
     ),
-    "POST /api/v2/transcripts/channel": lambda tf: tf.transcripts.channel(
-        "@c", tab="videos", sort="newest", query="q", since_video_id="v", limit=1, cursor="c"
-    ),
+    "POST /api/v2/transcripts/channel": [
+        lambda tf: tf.transcripts.channel(
+            "@c", tab="videos", sort="newest", query="q", since_video_id="v", limit=1, cursor="c"
+        ),
+        lambda tf: tf.transcripts.channel_playlists("@c", tab="podcasts", limit=1, cursor="c"),
+    ],
     "POST /api/v2/transcripts/playlist": lambda tf: tf.transcripts.playlist(
         "PL1", limit=1, cursor="c"
     ),
-    "POST /api/v2/transcripts/search": lambda tf: tf.transcripts.search(
-        "q", platform="youtube", type="video", upload_date="week", duration="long",
-        sort="views", captions=True, transcripts=OPTIONS, limit=1, cursor="c",
-    ),
+    "POST /api/v2/transcripts/search": [
+        lambda tf: tf.transcripts.search(
+            "q", platform="youtube", upload_date="week", duration="long",
+            sort="views", captions=True, transcripts=OPTIONS, limit=1, cursor="c",
+        ),
+        lambda tf: tf.transcripts.search_channels(
+            "q", platform="youtube", sort="views", limit=1, cursor="c"
+        ),
+        lambda tf: tf.transcripts.search_playlists(
+            "q", platform="youtube", sort="views", limit=1, cursor="c"
+        ),
+    ],
     "POST /api/v2/transcripts/batch": lambda tf: tf.transcripts.batch(
         ["v"], mode="auto", language="en", markdown=True, chunks=True
     ),
@@ -90,13 +101,21 @@ async def test_sends_exactly_what_is_covered(operation: str, asynchronous: bool)
     http: Any = (httpx.AsyncClient if asynchronous else httpx.Client)(
         base_url="https://example.test", transport=transport
     )
-    result = CALLS[operation](client_class(api_key="test-only", http_client=http))
-    if inspect.isawaitable(result):
-        await result
+    client = client_class(api_key="test-only", http_client=http)
+    calls: list[Callable[[Any], Any]] = CALLS[operation]
+    if not isinstance(calls, list):
+        calls = [calls]
+    for call in calls:
+        result = call(client)
+        if inspect.isawaitable(result):
+            await result
 
-    [request] = requests
+    assert len(requests) == len(calls)
     method, path = operation.split(" ")
-    assert request.method == method
-    assert re.fullmatch(re.sub(r"\{\w+\}", "x", path), request.url.path)
-    body = json.loads(request.content) if request.content else {}
-    assert sorted([*body, *request.url.params.keys()]) == sorted(COVERS[operation])
+    sent: set[str] = set()
+    for request in requests:
+        assert request.method == method
+        assert re.fullmatch(re.sub(r"\{\w+\}", "x", path), request.url.path)
+        body = json.loads(request.content) if request.content else {}
+        sent.update(body, request.url.params.keys())
+    assert sorted(sent) == sorted(COVERS[operation])
